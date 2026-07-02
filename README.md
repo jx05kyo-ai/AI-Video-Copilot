@@ -1,82 +1,85 @@
 # AI Video Copilot
 
-An intelligent video editing assistant that combines the power of **Large Language Models** with **programmatic video processing**. Upload a video, describe what you want in natural language, and let the AI agent handle the rest through OpenAI-compatible Function Calling.
+基于大语言模型 Function Calling 机制构建的 **AI Agent 视频处理平台**。用户通过自然语言描述需求，LLM 自动决策调用哪个工具并执行，实现「对话即操作」的智能视频工作流。
 
-> Built as a portfolio project demonstrating Agent architecture, Tool Calling workflows, and production-grade Python engineering.
+系统支持三大核心场景：**本地视频剪辑**（裁剪、提取音频、转 GIF）、**AI 视频生成**（豆包 Seedance）和 **多平台视频导入**（抖音/TikTok 等），通过 Gradio 提供可视化 Web 交互界面，并支持前端动态配置 API Key。
 
-## Features
+> 本项目为 GitHub Portfolio 项目，展示 Agent 架构、Tool Calling 工作流和生产级 Python 工程实践。
 
-| Tool | Description | Output |
-|------|-------------|--------|
-| **Trim Video** | Cut a segment between two time points | `.mp4` |
-| **Extract Audio** | Separate the audio track from a video | `.mp3` |
-| **Video to GIF** | Convert a video segment to animated GIF | `.gif` |
-| **Generate Video** | AI-generate a short video from a text prompt (Doubao Seedance) | `.mp4` |
+## 功能一览
 
-Video editing operations are performed locally via MoviePy. AI video generation is powered by the Doubao Seedance model through the Volcengine Ark API.
+| 功能 | 说明 | 输出 |
+|------|------|------|
+| **裁剪视频** | 按时间范围裁切视频片段 | `.mp4` |
+| **提取音频** | 从视频中分离音频轨道 | `.mp3` |
+| **视频转 GIF** | 将视频片段转为动图 | `.gif` |
+| **AI 生成视频** | 根据文字描述生成短视频（豆包 Seedance 1.5 Pro） | `.mp4` |
+| **URL 导入视频** | 从抖音分享链接直接导入视频（无需 Cookies） | `.mp4` |
 
-## Architecture
+视频剪辑操作在本地通过 MoviePy 执行；AI 视频生成通过火山引擎 Ark REST API 调用豆包 Seedance 模型。
+
+## 架构
 
 ```mermaid
 flowchart TD
-    A[User uploads video] --> B[User types natural language request]
-    B --> C[Gradio UI sends to Agent Core]
-    C --> D[LLM receives prompt + tool schemas]
-    D --> E{LLM decides: call tool?}
-    E -->|Yes| F[Agent parses tool name + arguments]
-    F --> G[Tool Registry dispatches to handler]
-    G --> H[MoviePy executes video operation]
-    H --> I[Tool result returned to LLM]
-    I --> J[LLM generates natural language reply]
-    J --> K[UI displays result file + message]
-    E -->|No| L[LLM responds directly<br/>clarification / unsupported feature]
+    A[用户上传/导入视频] --> B[用户输入自然语言指令]
+    B --> C[Gradio UI 发送至 Agent Core]
+    C --> D[LLM 接收 prompt + Tool Schemas]
+    D --> E{LLM 决策：调用工具？}
+    E -->|Yes| F[Agent 解析工具名 + 参数]
+    F --> G[Tool Registry 分发到对应处理器]
+    G --> H[MoviePy / Seedance API 执行操作]
+    H --> I[工具结果返回 LLM]
+    I --> J[LLM 生成自然语言回复]
+    J --> K[UI 展示结果文件 + 消息]
+    E -->|No| L[LLM 直接回复<br/>澄清需求 / 提示不支持]
     L --> K
 ```
 
-## Tech Stack
+## 技术栈
 
-| Layer | Technology |
-|-------|-----------|
-| LLM Integration | OpenAI SDK (Function Calling) |
-| Model | Qwen (DashScope-compatible) / any OpenAI-compatible model |
-| Video Generation | Doubao Seedance (Volcengine Ark API) |
-| Video Processing | MoviePy |
+| 层级 | 技术 |
+|------|------|
+| LLM 集成 | OpenAI SDK（Function Calling） |
+| 模型 | Qwen / 任意 OpenAI-compatible 模型 |
+| 视频生成 | Doubao Seedance 1.5 Pro（火山引擎 Ark REST API） |
+| 视频处理 | MoviePy |
 | Web UI | Gradio Blocks |
-| Configuration | python-dotenv |
-| Language | Python 3.10+ |
+| 配置管理 | python-dotenv |
+| 语言 | Python 3.8+ |
 
-## Project Structure
+## 项目结构
 
 ```
 AI-Video-Copilot/
-├── app.py                  # Gradio Web UI entry point
-├── agent_core.py           # Agent loop: Function Calling workflow
-├── config.py               # Configuration & logging setup
-├── utils.py                # Shared validation & file helpers
-├── requirements.txt        # Python dependencies
-├── .env.example            # Environment variable template
-├── README.md               # This file
+├── app.py                  # Gradio Web UI 入口 + 抖音导入 + API 设置面板
+├── agent_core.py           # Agent 循环：Function Calling 工作流
+├── config.py               # 配置加载 + 日志
+├── utils.py                # 通用校验 + 文件工具
+├── requirements.txt        # Python 依赖
+├── .env.example            # 环境变量模板
+├── README.md               # 本文件
 ├── tools/
-│   ├── __init__.py         # Tool Registry + schema aggregation
-│   ├── trim_video.py       # Trim video tool
-│   ├── extract_audio.py    # Extract audio tool
-│   ├── video_to_gif.py     # Video to GIF tool
-│   └── generate_video.py   # AI video generation (Doubao Seedance)
-├── outputs/                # Generated output files
-├── uploads/                # User-uploaded video files
-└── assets/                 # Static assets
+│   ├── __init__.py         # Tool Registry + Schema 聚合
+│   ├── trim_video.py       # 裁剪视频工具
+│   ├── extract_audio.py    # 提取音频工具
+│   ├── video_to_gif.py     # 视频转 GIF 工具
+│   └── generate_video.py   # AI 视频生成（豆包 Seedance）
+├── outputs/                # 生成的输出文件
+├── uploads/                # 用户上传的视频文件
+└── assets/                 # 静态资源
 ```
 
-## Quick Start
+## 快速开始
 
-### 1. Clone the repository
+### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/your-username/AI-Video-Copilot.git
+git clone https://github.com/xx05kyo/AI-Video-Copilot.git
 cd AI-Video-Copilot
 ```
 
-### 2. Create a virtual environment
+### 2. 创建虚拟环境
 
 ```bash
 python -m venv venv
@@ -84,58 +87,66 @@ source venv/bin/activate        # macOS / Linux
 venv\Scripts\activate           # Windows
 ```
 
-### 3. Install dependencies
+### 3. 安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-> **Note:** MoviePy requires [FFmpeg](https://ffmpeg.org/) to be installed on your system.
+> **注意：** MoviePy 需要系统安装 [FFmpeg](https://ffmpeg.org/)。
 > - macOS: `brew install ffmpeg`
 > - Ubuntu: `sudo apt install ffmpeg`
-> - Windows: download from [ffmpeg.org](https://ffmpeg.org/download.html) and add to PATH
+> - Windows: 从 [ffmpeg.org](https://ffmpeg.org/download.html) 下载并添加到 PATH
 
-### 4. Configure environment variables
+### 4. 配置环境变量
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set your API key:
+编辑 `.env` 填入你的 API Key：
 
-```
-OPENAI_API_KEY=sk-your-actual-key
+```env
+# LLM（千问 DashScope 或任意 OpenAI-compatible 服务）
+OPENAI_API_KEY=sk-your-key
 OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 MODEL_NAME=qwen-plus
+
+# 火山引擎（AI 视频生成）
+VOLC_API_KEY=ark-your-key
+VOLC_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+VOLC_MODEL_ID=doubao-seedance-1-5-pro-251215
 ```
 
-### 5. Run the application
+也可以在 Web UI 的 **API Settings** 面板中直接输入 Key，无需修改配置文件。
+
+### 5. 启动应用
 
 ```bash
 python app.py
 ```
 
-Open your browser at **http://localhost:7860**
+浏览器打开 **http://localhost:7860**
 
-## How It Works
+## 工作流程
 
-1. **Upload** a video file via the Gradio interface.
-2. **Describe** what you want in natural language (e.g., *"Cut from 10 seconds to 20 seconds"*).
-3. The **LLM** analyzes your request and decides which tool to call, with what arguments.
-4. The **Agent** executes the tool via the Tool Registry — no hardcoded `if/else`.
-5. The **tool result** is fed back to the LLM.
-6. The **LLM** generates a human-readable reply.
-7. The **UI** displays the output file (video / audio / GIF) alongside the reply.
+1. **上传** — 通过界面拖拽上传视频，或粘贴抖音分享链接导入
+2. **描述** — 用自然语言说明需求（如「裁剪第 5 秒到第 15 秒」）
+3. **决策** — LLM 分析请求，决定调用哪个工具、传什么参数
+4. **执行** — Agent 通过 Tool Registry 分发到对应处理器，无硬编码 if/else
+5. **回传** — 工具执行结果反馈给 LLM
+6. **回复** — LLM 生成可读的自然语言回复
+7. **展示** — UI 显示输出文件（视频/音频/GIF）和回复消息
 
-This is a strict **Function Calling** workflow — the model never pretends to complete a task.
+这是严格的 **Function Calling** 工作流 — 模型不会假装完成任务。
 
-## Adding New Tools
+## 扩展新工具
 
-Adding a tool requires only three steps:
+添加一个工具只需三步：
 
-1. Create a new file in `tools/`, e.g. `tools/add_watermark.py`.
-2. Implement the function with a matching signature and export a `SCHEMA` dict.
-3. Register it in `tools/__init__.py`:
+1. 在 `tools/` 下创建新文件，如 `tools/add_watermark.py`
+2. 实现函数并导出 `SCHEMA` 字典
+3. 在 `tools/__init__.py` 中注册：
 
 ```python
 from tools.add_watermark import add_watermark, SCHEMA as ADD_WATERMARK_SCHEMA
@@ -144,34 +155,22 @@ tool_registry["add_watermark"] = add_watermark
 TOOL_SCHEMAS.append(ADD_WATERMARK_SCHEMA)
 ```
 
-No changes to `agent_core.py` or `app.py` are needed.
+无需修改 `agent_core.py` 或 `app.py`。
 
-## Error Handling
+## 错误处理
 
-The application handles all common error scenarios and returns user-friendly messages:
+覆盖 12+ 类异常场景，统一返回用户友好的提示信息：
 
-- Video file not found or unsupported format
-- Time range out of bounds (negative, reversed, or exceeding duration)
-- Video has no audio track (for extract_audio)
-- Missing or invalid API key
-- OpenAI API timeout or rate limit
-- FFmpeg not installed
-- Unknown tool requested by LLM
-- Invalid tool arguments
+- 视频文件不存在或格式不支持
+- 时间范围越界（负值、反转、超过时长）
+- 视频无音频轨道
+- API Key 缺失或无效
+- LLM API 超时或限流
+- FFmpeg 未安装
+- 工具参数解析失败
+- 视频生成任务轮询超时
 
-Errors are logged to `app.log` for debugging but never shown as raw tracebacks to the user.
-
-## Future Extensions
-
-Potential directions for expanding this project:
-
-- **Stream responses** — token-by-token streaming via Gradio's streaming API
-- **More tools** — video concatenation, speed change, subtitle overlay, format conversion
-- **Multi-video workflows** — combine multiple uploaded videos
-- **Persistent sessions** — save and restore conversation history
-- **Douyin/TikTok integration** — publish edited clips directly to platforms
-- **Progressive video preview** — show processing progress in real time
-- **Async execution** — run long video operations in background threads
+所有错误同时记录到 `app.log` 便于排查，但不会向用户展示原始堆栈。
 
 ## License
 

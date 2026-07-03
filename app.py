@@ -47,39 +47,65 @@ CUSTOM_CSS = """
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
 }
 
-/* === Header Banner === */
+/* === Animated Header Banner === */
 .header-banner {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 8s ease infinite;
     border-radius: 16px;
     padding: 32px 40px;
     margin-bottom: 24px;
     color: white;
-    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25);
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+.header-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    animation: shimmer 6s linear infinite;
+}
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+@keyframes shimmer {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 .header-banner h1 {
-    font-size: 2em;
+    font-size: 2.1em;
     font-weight: 800;
     margin: 0 0 8px 0;
     letter-spacing: -0.5px;
+    position: relative;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 .header-banner p {
     font-size: 1.05em;
-    opacity: 0.9;
+    opacity: 0.92;
     margin: 0;
-    line-height: 1.5;
+    line-height: 1.6;
+    position: relative;
 }
 
 /* === Cards === */
 .card {
     background: #ffffff;
-    border-radius: 12px;
+    border-radius: 14px;
     border: 1px solid #e8ecf0;
     padding: 20px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    transition: box-shadow 0.2s;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .card:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
 }
 
 /* === Tab styling === */
@@ -88,19 +114,33 @@ CUSTOM_CSS = """
     font-size: 0.95em !important;
     padding: 10px 24px !important;
     border-radius: 8px 8px 0 0 !important;
+    transition: all 0.25s ease !important;
 }
 .tab-nav button.selected {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     color: white !important;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;
+}
+.tab-nav button:not(.selected):hover {
+    background: #f0f4ff !important;
 }
 
 /* === Chatbot === */
 #chatbot {
-    border-radius: 12px !important;
+    border-radius: 14px !important;
     border: 1px solid #e8ecf0 !important;
+    transition: box-shadow 0.3s ease !important;
+}
+#chatbot:focus-within {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15) !important;
 }
 #chatbot .message {
-    border-radius: 10px !important;
+    border-radius: 12px !important;
+    animation: fadeInUp 0.3s ease;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* === Buttons === */
@@ -110,11 +150,15 @@ CUSTOM_CSS = """
     border-radius: 10px !important;
     font-weight: 600 !important;
     letter-spacing: 0.3px;
-    transition: transform 0.15s, box-shadow 0.15s !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25) !important;
 }
 .primary-btn:hover {
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+}
+.primary-btn:active {
+    transform: translateY(0) !important;
 }
 
 /* === Example buttons === */
@@ -124,35 +168,83 @@ CUSTOM_CSS = """
     background: #f8f9fa !important;
     font-size: 0.85em !important;
     padding: 6px 16px !important;
-    transition: all 0.2s !important;
+    transition: all 0.25s ease !important;
 }
 .example-btn:hover {
-    background: #667eea !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     color: white !important;
     border-color: #667eea !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25) !important;
 }
 
-/* === Status indicator === */
+/* === Status indicator with animations === */
 .status-box {
-    border-radius: 10px !important;
-    padding: 12px 16px !important;
+    border-radius: 12px !important;
+    padding: 14px 18px !important;
     font-size: 0.9em;
+    transition: all 0.3s ease;
 }
 .status-waiting {
-    background: #f0f4ff;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8edff 100%);
     border-left: 4px solid #667eea;
 }
 .status-processing {
-    background: #fff7ed;
+    background: linear-gradient(135deg, #fff7ed 0%, #fff3e0 100%);
     border-left: 4px solid #f59e0b;
+    position: relative;
+}
+.status-processing::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
 }
 .status-success {
-    background: #f0fdf4;
+    background: linear-gradient(135deg, #f0fdf4 0%, #e8faf0 100%);
     border-left: 4px solid #22c55e;
+    animation: successPop 0.4s ease;
+}
+@keyframes successPop {
+    0% { transform: scale(0.98); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
 }
 .status-error {
-    background: #fef2f2;
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
     border-left: 4px solid #ef4444;
+    animation: shake 0.4s ease;
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+/* === Video info badge === */
+.video-info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82em;
+    font-weight: 600;
+    margin: 8px 0;
+    animation: fadeInUp 0.3s ease;
+}
+.video-info-badge .info-icon {
+    font-size: 1.1em;
 }
 
 /* === Section headers === */
@@ -172,60 +264,94 @@ CUSTOM_CSS = """
 /* === Footer === */
 .footer {
     text-align: center;
-    padding: 20px;
+    padding: 24px 20px;
     color: #9ca3af;
     font-size: 0.85em;
     border-top: 1px solid #e8ecf0;
     margin-top: 32px;
+    transition: color 0.2s;
+}
+.footer:hover {
+    color: #6b7280;
 }
 .footer a {
     color: #667eea;
     text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
 }
 .footer a:hover {
+    color: #764ba2;
     text-decoration: underline;
 }
 
 /* === Upload area === */
 .upload-area {
-    border-radius: 12px !important;
+    border-radius: 14px !important;
     border: 2px dashed #d0d5dd !important;
-    transition: border-color 0.2s !important;
+    transition: all 0.3s ease !important;
 }
 .upload-area:hover {
     border-color: #667eea !important;
+    background: rgba(102, 126, 234, 0.03) !important;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.08) !important;
 }
 
 /* === Tool badges === */
 .tool-badge {
     display: inline-block;
-    background: #f0f4ff;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8edff 100%);
     color: #667eea;
-    padding: 3px 10px;
-    border-radius: 12px;
+    padding: 4px 12px;
+    border-radius: 14px;
     font-size: 0.8em;
     font-weight: 600;
-    margin: 2px 4px 2px 0;
+    margin: 3px 4px 3px 0;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(102, 126, 234, 0.15);
+}
+.tool-badge:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    transform: translateY(-1px);
 }
 
 /* === URL import section === */
 .url-import-box {
     background: linear-gradient(135deg, #f8f9fa 0%, #e8ecf0 100%);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 16px;
     border: 1px solid #e8ecf0;
+    transition: border-color 0.2s;
+}
+.url-import-box:focus-within {
+    border-color: #667eea;
+}
+
+/* === Accordion styling === */
+.accordion-label {
+    font-weight: 600 !important;
+    font-size: 0.95em !important;
 }
 
 /* === Responsive === */
 @media (max-width: 768px) {
-    .header-banner { padding: 20px; }
+    .header-banner { padding: 20px; border-radius: 12px; }
     .header-banner h1 { font-size: 1.5em; }
+    .header-banner p { font-size: 0.95em; }
+    .card { padding: 16px; }
+    .status-box { padding: 10px 14px !important; }
+}
+@media (max-width: 480px) {
+    .header-banner { padding: 16px; }
+    .header-banner h1 { font-size: 1.3em; }
+    .example-btn { font-size: 0.75em !important; padding: 4px 10px !important; }
 }
 
 /* === API Settings Panel === */
 .api-settings {
     background: #f8f9fa;
-    border-radius: 12px;
+    border-radius: 14px;
     border: 1px solid #e8ecf0;
     padding: 16px 20px;
     margin-bottom: 20px;
@@ -255,6 +381,16 @@ CUSTOM_CSS = """
     background: #fef2f2;
     color: #ef4444;
 }
+
+/* === Category label for examples === */
+.example-category {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
 """
 
 
@@ -276,13 +412,30 @@ def handle_upload(video_file) -> tuple[str, list, list]:
     shutil.copy2(str(src), str(dest))
 
     video_path = str(dest.resolve())
-    logger.info("Video uploaded: %s", video_path)
+    file_size_mb = dest.stat().st_size / (1024 * 1024)
+    logger.info("Video uploaded: %s (%.2f MB)", video_path, file_size_mb)
+
+    # Try to get video duration
+    duration_str = ""
+    try:
+        from moviepy.editor import VideoFileClip
+        clip = VideoFileClip(video_path)
+        mins = int(clip.duration // 60)
+        secs = int(clip.duration % 60)
+        duration_str = f" | {mins}:{secs:02d}" if mins > 0 else f" | {secs}s"
+        clip.close()
+    except Exception:
+        pass
 
     messages = create_session()
     welcome = (
-        f"Video received: **{src.name}**\n\n"
-        "What would you like to do with it? Try one of the example prompts "
-        "below, or type your own instruction."
+        f"**{src.name}** uploaded successfully!\n\n"
+        f'<span class="video-info-badge">'
+        f'<span class="info-icon">📹</span> '
+        f'{file_size_mb:.1f} MB{duration_str}'
+        f'</span>\n\n'
+        "What would you like to do? Try an example prompt below, "
+        "or type your own instruction."
     )
     return video_path, [[None, welcome]], messages
 
@@ -834,9 +987,8 @@ def build_ui() -> gr.Blocks:
         gr.HTML("""
         <div class="header-banner">
             <h1>AI Video Copilot</h1>
-            <p>An intelligent video editing assistant powered by LLM. Upload a
-            video, import from Douyin/TikTok, or generate new videos from
-            text prompts using AI.</p>
+            <p>Upload, edit, generate, and import videos through natural language
+            conversation. Powered by LLM Function Calling and AI models.</p>
         </div>
         """)
 
@@ -845,7 +997,7 @@ def build_ui() -> gr.Blocks:
         # ============================================================
         with gr.Accordion(
             "API Settings (enter your own keys)",
-            open=True,
+            open=False,
         ):
             gr.HTML(
                 '<div style="color: #6b7280; font-size: 0.85em;'
@@ -1012,8 +1164,11 @@ def build_ui() -> gr.Blocks:
                 # --- Example Prompts ---
                 gr.HTML(
                     '<div class="section-title" style="margin-top: 16px;">'
-                    '<span class="icon">💡</span> Example Prompts'
+                    '<span class="icon">💡</span> Quick Start'
                     "</div>"
+                )
+                gr.HTML(
+                    '<div class="example-category">Edit Video</div>'
                 )
                 with gr.Row():
                     ex1 = gr.Button("Trim from 5s to 15s", size="sm",
@@ -1022,6 +1177,10 @@ def build_ui() -> gr.Blocks:
                                     elem_classes=["example-btn"])
                     ex3 = gr.Button("Make a GIF from 3s to 8s", size="sm",
                                     elem_classes=["example-btn"])
+                gr.HTML(
+                    '<div class="example-category" style="margin-top: 8px;">'
+                    'Generate Video</div>'
+                )
                 with gr.Row():
                     ex4 = gr.Button("Generate a sunset beach video", size="sm",
                                     elem_classes=["example-btn"])
@@ -1098,8 +1257,9 @@ def build_ui() -> gr.Blocks:
         gr.HTML("""
         <div class="footer">
             AI Video Copilot &mdash; Built with Gradio, OpenAI Function Calling,
-            MoviePy, yt-dlp &amp; Doubao Seedance &nbsp;|&nbsp;
-            <a href="https://github.com" target="_blank">GitHub</a>
+            MoviePy &amp; Doubao Seedance &nbsp;|&nbsp;
+            <a href="https://github.com/xx05kyo/AI-Video-Copilot"
+               target="_blank">GitHub</a>
         </div>
         """)
 
